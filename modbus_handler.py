@@ -64,3 +64,10 @@ class ModbusHandler:
         """Cierra la conexión"""
         self.client.close()
         logger.info("Conexión Modbus cerrada")
+
+    def ensure_connected(self):
+        """Intenta conectar si no está conectado"""
+        if not self.client.connect():
+            logger.warning("No se pudo reconectar al esclavo")
+            return False
+        return True

@@ -1,42 +1,16 @@
+# main.py
 import logging
-from modbus_handler import ModbusHandler
+from iot_client import run_iot_client  # Nueva función que levanta IoT Hub
 
-# Configuración del logging
+# Configurar logging
 logging.basicConfig(
-    level=logging.DEBUG,  # Cambia a DEBUG si quieres más detalle
+    level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
     datefmt='%Y-%m-%d %H:%M:%S'
 )
+
 logger = logging.getLogger(__name__)
 
-
-def main():
-    logger.info("🚀 Iniciando cliente Modbus...")
-    modbus = ModbusHandler(host="192.168.100.7", port=5020, unit=1)
-
-    success, msg = modbus.connect()
-    if not success:
-        logger.error(msg)
-        return
-
-    logger.info(msg)
-
-    # Leer HR[0]
-    value = modbus.read_register(0)
-    if value:
-        logger.info(f"Valor leído HR[0]: {value.registers[0]}")
-    else:
-        logger.warning("Error al leer HR[0]")
-
-    # Escribir en HR[1]
-    if modbus.write_register(1, 1):
-        logger.info("Escribí 1 en HR[1] (comando reinicio)")
-    else:
-        logger.warning("Error al escribir en HR[1]")
-
-    modbus.close()
-    logger.info("Conexión Modbus cerrada")
-
-
 if __name__ == "__main__":
-    main()
+    logger.info("🚀 Iniciando cliente Modbus + IoT Hub...")
+    run_iot_client()
