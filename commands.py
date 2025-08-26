@@ -1,32 +1,37 @@
 # commands.py
 from modbus_handler import ModbusHandler
 
-modbus = ModbusHandler("192.168.100.7", 5020, 1)
+class ModbusCommandService:
+    def __init__(self, host="192.168.100.7", port=5020, unit=1):
+        self.host = host
+        self.port = port
+        self.unit = unit
 
-def reiniciar(payload=None):
-    success, msg = modbus.connect()
-    if not success:
-        return {"resultado": "fallo", "mensaje": msg}, 500
-    if modbus.write_register(1, 1):
-        response = {"resultado": "ok", "accion": "reiniciar"}
-        status = 200
-    else:
-        response = {"resultado": "fallo", "mensaje": "Error Modbus"}
-        status = 500
-    modbus.close()
-    return response, status
+    def reiniciar(self, payload=None):
+        modbus = ModbusHandler(self.host, self.port, self.unit)
+        success, msg = modbus.connect()
+        if not success:
+            return {"resultado": "fallo", "mensaje": msg}, 500
 
-def leer_valor(payload=None):
-    success, msg = modbus.connect()
-    if not success:
-        return {"resultado": "fallo", "mensaje": msg}, 500
-    value = modbus.read_register(0)
-    if value:
-        return {"resultado": "ok", "HR[0]": value.registers[0]}, 200
-    return {"resultado": "fallo", "mensaje": "Error Modbus"}, 500
+        if modbus.write_register(1, 1):
+            response, status = {"resultado": "ok", "accion": "reiniciar"}, 200
+        else:
+            response, status = {"resultado": "fallo", "mensaje": "Error Modbus"}, 500
 
-# Diccionario de métodos directos
-METHODS = {
-    "reiniciar": reiniciar,
-    "leer_valor": leer_valor,
-}
+        modbus.close()
+        return response, status
+
+    def leer_valor(self, payload=None):
+        modbus = ModbusHandler(self.host, self.port, self.unit)
+        success, msg = modbus.connect()
+        if not success:
+            return {"resultado": "fallo", "mensaje": msg}, 500
+
+        value = modbus.read_register(0)
+        if value is not None and hasattr(value, "registers"):
+            response, status = {"resultado": "ok", "HR[0]": value.registers[0]}, 200
+        else:
+            response, status = {"resultado": "fallo", "mensaje": "Error Modbus"}, 500
+
+        modbus.close()
+        return response, status

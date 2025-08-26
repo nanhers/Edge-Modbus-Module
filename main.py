@@ -1,6 +1,7 @@
 # main.py
 import logging
-from iot_client import run_iot_client  # Nueva función que levanta IoT Hub
+from commands import ModbusCommandService
+from iot_client import IoTClient  
 
 # Configurar logging
 logging.basicConfig(
@@ -13,4 +14,10 @@ logger = logging.getLogger(__name__)
 
 if __name__ == "__main__":
     logger.info("🚀 Iniciando cliente Modbus + IoT Hub...")
-    run_iot_client()
+
+    # Crear servicios
+    commands = ModbusCommandService()
+    iot_client = IoTClient(command_service=commands)
+    
+    # Correr el cliente IoT
+    iot_client.run()
