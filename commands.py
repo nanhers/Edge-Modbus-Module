@@ -1,37 +1,30 @@
-# commands.py
-from modbus_handler import ModbusHandler
+import logging
+from interfaces import IModbusHandler
 
-class ModbusCommandService:
-    def __init__(self, host="192.168.100.7", port=5020, unit=1):
-        self.host = host
-        self.port = port
-        self.unit = unit
+logger = logging.getLogger(__name__)
+
+class CommandService:
+    """Servicio que ejecuta comandos Modbus usando un handler"""
+
+    def __init__(self, modbus_client: IModbusHandler):
+        self.modbus = modbus_client
 
     def reiniciar(self, payload=None):
-        modbus = ModbusHandler(self.host, self.port, self.unit)
-        success, msg = modbus.connect()
-        if not success:
-            return {"resultado": "fallo", "mensaje": msg}, 500
+        """Ejecuta el comando reiniciar"""
+        logger.info("Ejecutando comando 'reiniciar' con payload=%s", payload)
+        try:
+            connected, msg = self.modbus.connect()
+            if not connected:
+                logger.error("Fallo de conexión: %s", msg)
+                return {"resultado": "fallo", "mensaje": msg}, 500
 
-        if modbus.write_register(1, 1):
-            response, status = {"resultado": "ok", "accion": "reiniciar"}, 200
-        else:
-            response, status = {"resultado": "fallo", "mensaje": "Error Modbus"}, 500
-
-        modbus.close()
-        return response, status
-
-    def leer_valor(self, payload=None):
-        modbus = ModbusHandler(self.host, self.port, self.unit)
-        success, msg = modbus.connect()
-        if not success:
-            return {"resultado": "fallo", "mensaje": msg}, 500
-
-        value = modbus.read_register(0)
-        if value is not None and hasattr(value, "registers"):
-            response, status = {"resultado": "ok", "HR[0]": value.registers[0]}, 200
-        else:
-            response, status = {"resultado": "fallo", "mensaje": "Error Modbus"}, 500
-
-        modbus.close()
-        return response, status
+            ok = self.modbus.write_register(1, 1)
+            if ok:
+                logger.info("Comando 'reiniciar' ejecutado correctamente")
+                return {"resultado": "ok", "accion": "reiniciar"}, 200
+            else:
+                logger.error("Error al escribir en registro Modbus")
+                return {"resultado": "fallo", "mensaje": "Error Modbus"}, 500
+        except Exception as e:
+            logger.exception("Excepción ejecutando reiniciar")
+            return {"resultado": "fallo", "mensaje": str(e)}, 500
