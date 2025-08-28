@@ -1,9 +1,9 @@
 import logging
-from interfaces import IModbusHandler
+from interfaces import ICommandService, IModbusHandler
 
 logger = logging.getLogger(__name__)
 
-class CommandService:
+class CommandService(ICommandService):
     """Servicio que ejecuta comandos Modbus usando un handler"""
 
     def __init__(self, modbus_client: IModbusHandler):
