@@ -28,9 +28,8 @@ class ICommandService(ABC):
     """Interfaz para un servicio de comandos"""
 
     @abstractmethod
-    def reiniciar(self, payload: Any = None) -> Tuple[Dict[str, str], int]:
-        pass
-
+    def comando(self, payload: dict) -> Tuple[Dict, int]:
+        pass    
 
 # -------------------------
 # Interfaz para IoTClient

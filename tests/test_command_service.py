@@ -21,33 +21,59 @@ class MockModbusHandler(IModbusHandler):
     def write_register(self, address: int, value: int) -> bool:
         return self.write_success
 
-# Test: reiniciar éxitoso
-def test_reiniciar_exitoso():  
+# Test: comando exitoso 
+def test_comando_exitoso():  
     modbus = MockModbusHandler(should_connect=True, write_success=True)
     service = CommandService(modbus)
 
-    payload, status = service.reiniciar()
+    payload = {"comando": "reiniciar"}
+    response, status = service.comando(payload)
     assert status == 200
-    assert payload["resultado"] == "ok"
-    assert payload["accion"] == "reiniciar"
+    assert response["resultado"] == "ok"
+    assert response["accion"] == "reiniciar"
+
+# Test: comando no soportado
+def test_comando_no_soportado():
+    modbus = MockModbusHandler(should_connect=True)
+    service = CommandService(modbus)
+
+    payload = {"comando": "no_existe"}
+    response, status = service.comando(payload)
+    assert status == 404
+    assert response["resultado"] == "fallo"
+    assert response["mensaje"] == "Comando no soportado"
+
+# Test: falta campo comando
+def test_comando_falta_campo():
+    modbus = MockModbusHandler(should_connect=True)
+    service = CommandService(modbus)
+
+    payload = {}
+    response, status = service.comando(payload)
+    assert status == 400
+    assert response["resultado"] == "fallo"
+    assert "Falta el campo 'comando'" in response["mensaje"]
 
 # Test: fallo de conexión
-def test_reiniciar_fallo_conexion():
+def test_comando_fallo_conexion():
     modbus = MockModbusHandler(should_connect=False)
     service = CommandService(modbus)
 
-    payload, status = service.reiniciar()
+    payload = {"comando": "reiniciar"}
+    response, status = service.comando(payload)
     assert status == 500
-    assert payload["resultado"] == "fallo"
-    assert "No se pudo conectar" in payload["mensaje"]
+    assert response["resultado"] == "fallo"
+    assert "No se pudo conectar" in response["mensaje"] 
 
 # Test: fallo de escritura
-def test_reiniciar_fallo_escritura():
+def test_comando_fallo_escritura():
     modbus = MockModbusHandler(should_connect=True, write_success=False)
     service = CommandService(modbus)
 
-    payload, status = service.reiniciar()
+    payload = {"comando": "reiniciar"}
+    response, status = service.comando(payload)
     assert status == 500
-    assert payload["resultado"] == "fallo"
-    assert "Error Modbus" in payload["mensaje"]
+    assert response["resultado"] == "fallo"
+    assert "Error Modbus" in response["mensaje"]
+
 

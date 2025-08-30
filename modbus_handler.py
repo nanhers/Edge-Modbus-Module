@@ -11,6 +11,7 @@ class ModbusHandler(IModbusHandler):
         self.host = host
         self.port = port
         self.unit = unit
+        # Inicializamos el cliente desde el inicio
         self.client = ModbusTcpClient(host, port=port, timeout=timeout)
 
     def connect(self) -> tuple[bool, str]:
@@ -30,9 +31,11 @@ class ModbusHandler(IModbusHandler):
     def write_register(self, address: int, value: int) -> bool:
         """Escribe en un registro Holding"""
         logger.info("Escribiendo valor=%s en address=%s (unit=%s)", value, address, self.unit)
+        # pymodbus intentará conectarse automáticamente si no está conectado
         result = self.client.write_register(address, value, unit=self.unit)
         if result.isError():
             logger.error("Error en write_register: %s", result)
             return False
         logger.info("Escritura Modbus exitosa")
+        
         return True
